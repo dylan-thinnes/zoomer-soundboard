@@ -3,25 +3,113 @@ echo """
 <html>
   <head><title>Sup.</title></head>
   <body>
-    $(ls *.mp3 | while read line; do echo "<audio id='${line:0:1}' controls src='$line' preload></audio>"; done)
+    <style>
+body {
+  font-family: monospace;
+  font-size: 3rem;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background-color: ghostwhite;
+}
+.key {
+  width: 1.2em;
+  height: 2em;
+  margin: 0.1em;
+  background-color: darkgrey;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.15em;
+  transition: background-color 0.1s;
+  cursor: pointer;
+  user-select: none;
+}
+.key.disabled {
+  background-color: lightgrey;
+  color: grey;
+}
+.key.active {
+  background-color: cornflowerblue;
+  color: black;
+}
+    </style>
+    <div id='main'></div>
     <script>
 const names = $(jq -R . slang | jq -s -c 'map(split(" ") | select(length > 1) | { key: .[0], value: .[1] }) | from_entries');
 window.names = names;
 
 const audios = {};
-for (key in names) {
+for (let key in names) {
   let path = 'mp3s/' + names[key] + '.mp3';
   audios[key] = new Audio(path);
+}
+
+function activate (k) {
+  let audio = audios[k];
+  if (audio == null) return;
+  audio.cloneNode().play();
+  let el = document.getElementById(k);
+  if (el == null) return;
+  el.classList.add('active')
+}
+
+function deactivate (k) {
+  let audio = audios[k];
+  if (audio == null) return;
+  let el = document.getElementById(k);
+  if (el == null) return;
+  el.classList.remove('active')
 }
 
 document.addEventListener('keydown', e => {
   let k = e.key;
   if (k == null) return;
   if (k.length > 1) return;
-  let audio = audios[k.toLowerCase()];
-  if (audio == null) return;
-  audio.cloneNode().play();
+  activate(k.toLowerCase());
 });
+
+document.addEventListener('keyup', e => {
+  let k = e.key;
+  if (k == null) return;
+  if (k.length > 1) return;
+  deactivate(k.toLowerCase());
+});
+
+let keyboard = [
+  ['qwertyuiop', 0],
+  ['asdfghjkl', 0.35],
+  ['zxcvbnm', 0.95],
+];
+
+let mouseupDeactivate = null;
+document.addEventListener('mouseup', ()=> {
+  if (mouseupDeactivate != null) deactivate(mouseupDeactivate);
+  mouseupDeactivate = null;
+});
+let mainEl = document.getElementById('main');
+for (let row of keyboard) {
+  let keys = row[0].split('');
+  let leftPadding = row[1];
+  let rowEl = document.createElement('div');
+  for (let key of keys) {
+    let el = document.createElement('div');
+    el.className = 'key';
+    el.id = key;
+    el.innerText = key;
+    el.addEventListener('mousedown', () => {
+      mouseupDeactivate = key;
+      activate(key);
+    });
+    if (names[key] == null) el.classList.add('disabled');
+    rowEl.appendChild(el);
+    rowEl.style.paddingLeft = 2 * leftPadding + 'ch';
+  }
+  mainEl.appendChild(rowEl);
+}
     </script>
   </body>
 </html>
