@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 echo """
 <html>
-  <head><title>Sup.</title></head>
+  <head><title>A Soundboard for the 2020s</title></head>
   <body>
     <style>
 body {
