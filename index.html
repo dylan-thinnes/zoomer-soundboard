@@ -1,0 +1,27 @@
+
+<html>
+  <head><title>Sup.</title></head>
+  <body>
+    
+    <script>
+const names = {"a":"aura","b":"based","c":"cringe","d":"dank","e":"elohel","f":"fire","g":"gyatt","i":"ick","k":"kek","l":"lit","m":"mid","o":"oof","r":"rizz","s":"sus","t":"true","u":"unc","v":"vibe","w":"wombo-combo","y":"yikes","z":"zoinks"};
+window.names = names;
+
+const audios = {};
+for (key in names) {
+  let path = 'mp3s/' + names[key] + '.mp3';
+  audios[key] = new Audio(path);
+}
+
+document.addEventListener('keydown', e => {
+  let k = e.key;
+  if (k == null) return;
+  if (k.length > 1) return;
+  let audio = audios[k.toLowerCase()];
+  if (audio == null) return;
+  audio.cloneNode().play();
+});
+    </script>
+  </body>
+</html>
+

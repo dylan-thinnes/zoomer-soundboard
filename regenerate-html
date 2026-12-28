@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+echo """
+<html>
+  <head><title>Sup.</title></head>
+  <body>
+    $(ls *.mp3 | while read line; do echo "<audio id='${line:0:1}' controls src='$line' preload></audio>"; done)
+    <script>
+const names = $(jq -R . slang | jq -s -c 'map(split(" ") | select(length > 1) | { key: .[0], value: .[1] }) | from_entries');
+window.names = names;
+
+const audios = {};
+for (key in names) {
+  let path = 'mp3s/' + names[key] + '.mp3';
+  audios[key] = new Audio(path);
+}
+
+document.addEventListener('keydown', e => {
+  let k = e.key;
+  if (k == null) return;
+  if (k.length > 1) return;
+  let audio = audios[k.toLowerCase()];
+  if (audio == null) return;
+  audio.cloneNode().play();
+});
+    </script>
+  </body>
+</html>
+""" | tee index.html

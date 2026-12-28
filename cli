@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+while read -s -n 1; do
+  nohup mpg123 mp3s/"$REPLY"*.mp3 </dev/null >/dev/null 2>&1 &
+done
