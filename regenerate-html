@@ -86,7 +86,11 @@ let keyboard = [
 ];
 
 let mouseupDeactivate = null;
-document.addEventListener('mouseup', ()=> {
+document.addEventListener('mouseup', () => {
+  if (mouseupDeactivate != null) deactivate(mouseupDeactivate);
+  mouseupDeactivate = null;
+});
+document.addEventListener('touchend', () => {
   if (mouseupDeactivate != null) deactivate(mouseupDeactivate);
   mouseupDeactivate = null;
 });
@@ -100,11 +104,20 @@ for (let row of keyboard) {
     el.className = 'key';
     el.id = key;
     el.innerText = key;
-    el.addEventListener('mousedown', () => {
-      mouseupDeactivate = key;
-      activate(key);
-    });
-    if (names[key] == null) el.classList.add('disabled');
+    if (names[key] == null) {
+      el.classList.add('disabled');
+    } else {
+      el.addEventListener('mousedown', e => {
+        mouseupDeactivate = key;
+        activate(key);
+        e.preventDefault();
+      });
+      el.addEventListener('touchstart', e => {
+        mouseupDeactivate = key;
+        activate(key);
+        e.preventDefault();
+      });
+    }
     rowEl.appendChild(el);
     rowEl.style.paddingLeft = 2 * leftPadding + 'ch';
   }
